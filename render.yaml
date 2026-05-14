@@ -1,0 +1,39 @@
+# Render Blueprint — static Vite SPA (CDN)
+# Docs: https://render.com/docs/blueprint-spec
+#
+# After pushing, use Render Dashboard → Blueprints → New Blueprint Instance
+# and point at this repo, or attach `render.yaml` to an existing static site.
+
+services:
+  - type: web
+    name: valorae-web
+    runtime: static
+    region: oregon
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    envVars:
+      - key: NODE_VERSION
+        value: "20.18.0"
+      - key: VITE_BASE44_APP_ID
+        sync: false
+      - key: VITE_BASE44_FUNCTIONS_VERSION
+        sync: false
+      - key: VITE_BASE44_APP_BASE_URL
+        sync: false
